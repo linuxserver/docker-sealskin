@@ -21,6 +21,9 @@ param_volumes:
 param_usage_include_ports: true
 param_ports:
   - {external_port: "8443", internal_port: "8443", port_desc: "HTTPS Sessions and API communication port."}
+param_usage_include_env: true
+param_env_vars:
+  - {env_var: "SEALSKIN_SESSION_ISOLATION", env_value: "false", desc: "Serve sessions on the web app's own origin, `true` gives each session its own subdomain which needs wildcard DNS and a certificate."}
 opt_param_usage_include_ports: true
 opt_param_ports:
   - {external_port: "8000", internal_port: "8000", port_desc: "HTTP fallback API port, only needed by the Chrome extension with a self-signed certificate."}

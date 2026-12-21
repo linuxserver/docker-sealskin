@@ -294,6 +294,7 @@ services:
       - PGID=$PGID
       - TZ=Etc/UTC
       - HOST_URL=sealskin.$DUCKDNS_DOMAIN
+      - SEALSKIN_SESSION_ISOLATION=false
     volumes:
       - $SEALSKIN_CONFIG:/config
       - $SEALSKIN_STORAGE:/storage
