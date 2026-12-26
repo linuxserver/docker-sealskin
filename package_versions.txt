@@ -7,7 +7,7 @@ alpine-release                                                     3.24.4-r0    
 annotated-doc                                                      0.0.7                                 python       
 annotated-types                                                    0.8.0                                 python       
 anyio                                                              4.16.0                                python       
-apk-tools                                                          3.0.13-r0                             apk          
+apk-tools                                                          3.0.15-r0                             apk          
 bash                                                               5.3.9-r1                              apk          
 brotli-libs                                                        1.2.1-r0                              apk          
 busybox                                                            1.37.0-r35                            apk          
@@ -196,9 +196,10 @@ h11                                                                0.16.0       
 httpcore                                                           1.0.9                                 python       
 httptools                                                          0.9.0                                 python       
 httpx                                                              0.28.1                                python       
+hwdata-pci                                                         0.408-r0                              apk          
 idna                                                               3.22                                  python       
 jq                                                                 1.8.2-r0                              apk          
-libapk                                                             3.0.13-r0                             apk          
+libapk                                                             3.0.15-r0                             apk          
 libattr                                                            2.5.2-r2                              apk          
 libbsd                                                             0.12.2-r0                             apk          
 libbz2                                                             1.0.8-r6                              apk          
@@ -235,7 +236,7 @@ pycparser                                                          3.12         
 pydantic                                                           2.14.4                                python       
 pydantic-core                                                      2.50.5                                python       
 pyjwt                                                              2.15.1                                python       
-python-dotenv                                                      1.2.4                                 python       
+python-dotenv                                                      1.2.5                                 python       
 python-multipart                                                   0.0.34                                python       
 python3                                                            3.14.11-r0                            apk          
 python3-ndbm                                                       3.14.11-r0                            apk          
