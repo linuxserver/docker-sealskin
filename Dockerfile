@@ -19,6 +19,7 @@ RUN \
   echo "**** install packages ****" && \
   apk add --no-cache \
     caddy \
+    hwdata-pci \
     openssl \
     python3 && \
   echo "**** install sealskin ****" && \
