@@ -1,0 +1,17 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+
+read -ra EXTRA_ARGS <<< "${CLOUDFLARED_EXTRA_ARGS}"
+
+if [[ -n "${CLOUDFLARED_TOKEN}" ]]; then
+    export TUNNEL_TOKEN="${CLOUDFLARED_TOKEN}"
+    exec s6-setuidgid abc \
+        cloudflared tunnel --no-autoupdate run "${EXTRA_ARGS[@]}"
+fi
+
+if [[ "${CLOUDFLARED_QUICK_TUNNEL}" == "true" ]]; then
+    exec s6-setuidgid abc \
+        cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:${SEALSKIN_HTTP_PORT}" "${EXTRA_ARGS[@]}"
+fi
+
+exec sleep infinity

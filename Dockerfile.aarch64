@@ -12,32 +12,34 @@ ENV HOME=/config
 
 # install software
 RUN \
-  echo "**** install build packages ****" && \
-  apk add --no-cache --upgrade --virtual=build-dependencies \
-    python3-dev \
-    py3-pip && \
   echo "**** install packages ****" && \
   apk add --no-cache \
     caddy \
     hwdata-pci \
     openssl \
-    python3 && \
+    tailscale && \
+  echo "**** install cloudflared ****" && \
+  curl -fo \
+    /usr/local/bin/cloudflared -L \
+    "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64" && \
+  chmod +x /usr/local/bin/cloudflared && \
   echo "**** install sealskin ****" && \
   if [ -z ${SEALSKIN_VERSION+x} ]; then \
     SEALSKIN_VERSION=$(curl -sX GET "https://api.github.com/repos/selkies-project/sealskin/releases/latest" \
     | jq -r '.tag_name'); \
   fi && \
-  curl -o \
-    "/tmp/sealskin_server-${SEALSKIN_VERSION}-py3-none-any.whl" -L \
-    "https://github.com/selkies-project/sealskin/releases/download/${SEALSKIN_VERSION}/sealskin_server-${SEALSKIN_VERSION}-py3-none-any.whl" && \
-  pip3 install \
-    "/tmp/sealskin_server-${SEALSKIN_VERSION}-py3-none-any.whl" --break-system-packages && \
+  SEALSKIN_URL=$(curl -sX GET "https://api.github.com/repos/selkies-project/sealskin/releases/tags/${SEALSKIN_VERSION}" \
+    | jq -r '.assets[].browser_download_url | select(test("/sealskin-server-v[^/]*-linux-aarch64\\.tar\\.gz$"))') && \
+  curl -fo \
+    /tmp/sealskin.tar.gz -L \
+    "${SEALSKIN_URL}" && \
+  mkdir -p /app/sealskin && \
+  tar xf \
+    /tmp/sealskin.tar.gz -C \
+    /app/sealskin/ --strip-components=1 && \
   echo "**** cleanup ****" && \
   printf "Linuxserver.io version: ${VERSION}\nBuild-date: ${BUILD_DATE}" > /build_version && \
-  apk del --purge \
-    build-dependencies && \
   rm -rf \
-    $HOME/.cache \
     /tmp/*
 
 # add local files
