@@ -72,10 +72,14 @@ init_diagram: |
     init-envfile -> init-os-end
     init-config -> init-sealskin
     init-custom-files -> init-services
+    svc-sealskin -> svc-cloudflared
+    svc-cloudflared -> legacy-services
     init-services -> svc-cron
     svc-cron -> legacy-services
     init-services -> svc-sealskin
     svc-sealskin -> legacy-services
+    svc-sealskin -> svc-tailscale
+    svc-tailscale -> legacy-services
   }
   Base Images: {
     "baseimage-alpine:3.24"
