@@ -1,0 +1,52 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+
+STATE="/config/tailscale/tailscaled.state"
+SOCKET="/run/tailscale/tailscaled.sock"
+
+if [[ "${TAILSCALE_ENABLED}" == "false" ]] || { [[ -z "${TAILSCALE_AUTHKEY}" ]] && [[ "${TAILSCALE_ENABLED}" != "true" ]] && [[ ! -f "${STATE}" ]]; }; then
+    exec sleep infinity
+fi
+
+# kernel networking needs root, /dev/net/tun and NET_ADMIN
+TUN="userspace-networking"
+RUN_AS=(s6-setuidgid abc)
+if [[ "${TAILSCALE_USERSPACE}" == "false" ]] && [[ -c /dev/net/tun ]]; then
+    TUN="tailscale0"
+    RUN_AS=()
+fi
+
+ts() {
+    "${RUN_AS[@]}" tailscale --socket="${SOCKET}" "$@"
+}
+
+configure() {
+    for _ in {1..60}; do
+        [[ -S "${SOCKET}" ]] && break
+        sleep 0.5
+    done
+
+    local extra
+    read -ra extra <<< "${TAILSCALE_EXTRA_ARGS}"
+    if [[ -n "${TAILSCALE_AUTHKEY}" ]]; then
+        export TS_AUTHKEY="${TAILSCALE_AUTHKEY}"
+    fi
+    ts up --hostname="${TAILSCALE_HOSTNAME:-sealskin}" "${extra[@]}" || return
+
+    local mode="serve"
+    if [[ "${TAILSCALE_FUNNEL}" == "true" ]]; then
+        mode="funnel"
+    fi
+    if ts "${mode}" --bg --https=443 "http://127.0.0.1:${SEALSKIN_HTTP_PORT}"; then
+        echo "**** Tailscale ${mode} at https://$(ts status --json | jq -r '.Self.DNSName | rtrimstr(".")') ****"
+    else
+        echo "**** Tailscale ${mode} failed, check MagicDNS, HTTPS certificates and Funnel in the admin console ****"
+    fi
+}
+
+configure &
+
+exec "${RUN_AS[@]}" tailscaled \
+    --state="${STATE}" \
+    --socket="${SOCKET}" \
+    --tun="${TUN}"

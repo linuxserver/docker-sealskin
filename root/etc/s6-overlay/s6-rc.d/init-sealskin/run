@@ -21,6 +21,30 @@ if [ ! -f "/config/ssl/server_key.pem" ]; then
   chmod 600 /config/ssl/server_key.pem
 fi
 
+# serve the built-in tunnels over plain http on loopback
+TUNNEL_ENABLED="false"
+if [[ -n "${CLOUDFLARED_TOKEN}" ]] || [[ "${CLOUDFLARED_QUICK_TUNNEL}" == "true" ]]; then
+  TUNNEL_ENABLED="true"
+fi
+if [[ "${TAILSCALE_ENABLED}" != "false" ]]; then
+  if [[ -n "${TAILSCALE_AUTHKEY}" ]] || [[ "${TAILSCALE_ENABLED}" == "true" ]] || [[ -f /config/tailscale/tailscaled.state ]]; then
+    TUNNEL_ENABLED="true"
+    mkdir -p \
+      /config/tailscale \
+      /run/tailscale
+    chmod 700 /config/tailscale
+    lsiown abc:abc /run/tailscale
+  fi
+fi
+if [[ "${TUNNEL_ENABLED}" == "true" ]]; then
+  if [[ "${SEALSKIN_HTTP_PORT:-0}" == "0" ]]; then
+    printf "8080" > /run/s6/container_environment/SEALSKIN_HTTP_PORT
+  fi
+  if [[ ",${SEALSKIN_TRUSTED_PROXIES}," != *",127.0.0.1,"* ]]; then
+    printf "%s" "${SEALSKIN_TRUSTED_PROXIES:+${SEALSKIN_TRUSTED_PROXIES},}127.0.0.1,::1" > /run/s6/container_environment/SEALSKIN_TRUSTED_PROXIES
+  fi
+fi
+
 # docker socket perms
 DOCKER_SOCK_PATH="/var/run/docker.sock"
 if [ -S "${DOCKER_SOCK_PATH}" ]; then

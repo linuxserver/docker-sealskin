@@ -2,4 +2,4 @@
 
 # Run SealSkin
 exec s6-setuidgid abc \
-  sealskin-server
+  /app/sealskin/sealskin
